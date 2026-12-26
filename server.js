@@ -44,6 +44,7 @@ const upload = multer({
 
 // ---------- Middleware ----------
 app.use(cors());
+app.use(require('./delay'));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(UPLOAD_DIR));

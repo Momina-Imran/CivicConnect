@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+spec:
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: mominaaa/civicconnect:v1
+          env:
+            - {name: PORT, value: "3000"}
+            - {name: DB_HOST, value: mysql-service}
+            - {name: DB_PORT, value: "3306"}
+            - {name: DB_USER, value: civic_app}
+            - {name: DB_NAME, value: civicconnect}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-secret, key: password}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: app-secret, key: jwt}
+          ports:
+            - containerPort: 3000
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 300m, memory: 256Mi}
+          readinessProbe:
+            tcpSocket: {port: 3000}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-service
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports:
+    - {port: 80, targetPort: 3000, nodePort: 30080}

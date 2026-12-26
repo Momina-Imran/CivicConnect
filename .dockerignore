@@ -5,3 +5,4 @@ uploads/*
 Jenkinsfile
 docker-compose*.yml
 DEPLOY.md
+k8s
